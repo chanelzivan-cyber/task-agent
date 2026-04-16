@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chanel · Task Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #faf8f4;
+  --cream2: #f3f0ea;
+  --cream3: #ebe6dc;
+  --sand: #d4cbbe;
+  --warm: #8b7355;
+  --warm2: #6b5840;
+  --text: #1a1714;
+  --text2: #4a4035;
+  --text3: #7a6e63;
+  --text4: #a89e93;
+  --accent: #c4622d;
+  --accent2: #e07b47;
+  --accent-bg: rgba(196,98,45,0.08);
+  --green: #3d7a5a;
+  --green-bg: rgba(61,122,90,0.1);
+  --blue: #3557a0;
+  --blue-bg: rgba(53,87,160,0.09);
+  --amber: #b5750a;
+  --amber-bg: rgba(181,117,10,0.1);
+  --red: #c0392b;
+  --red-bg: rgba(192,57,43,0.09);
+  --purple: #6b4fa0;
+  --purple-bg: rgba(107,79,160,0.1);
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06);
+  --r: 12px;
+  --r-sm: 8px;
+  --geist: 'Geist', sans-serif;
+  --lora: 'Lora', serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--cream); color: var(--text); font-family: var(--geist); font-size: 14px; min-height: 100vh; overflow: hidden; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 220px;
+  background: var(--text); padding: 0;
+  display: flex; flex-direction: column;
+  z-index: 10;
+}
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-logo .name { font-size: 13px; font-weight: 500; color: #fff; letter-spacing: -0.01em; }
+.sidebar-logo .role { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; font-family: var(--lora); font-style: italic; }
+.sidebar-logo .av {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #e8a87c);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 10px;
+}
+
+.nav { flex: 1; padding: 8px 0; overflow-y: auto; }
+.nav-section { padding: 16px 16px 6px; font-size: 9px; font-weight: 500; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; text-transform: uppercase; }
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 16px; cursor: pointer; transition: all .15s;
+  color: rgba(255,255,255,0.55); font-size: 13px; font-weight: 400;
+  border-left: 2px solid transparent; margin: 1px 0;
+}
+.nav-item:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.05); }
+.nav-item.active { color: #fff; background: rgba(255,255,255,0.08); border-left-color: var(--accent); }
+.nav-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.7; }
+.nav-item.active svg { opacity: 1; }
+.nav-badge { margin-left: auto; background: var(--accent); color: #fff; font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 20px; }
+
+.sidebar-bottom { padding: 12px 16px 16px; border-top: 1px solid rgba(255,255,255,0.06); }
+.sidebar-bottom .sync-time { font-size: 10px; color: rgba(255,255,255,0.3); }
+.sidebar-bottom .sync-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #4ade80; margin-right: 5px; animation: pulse 2s ease-in-out infinite; }
+
+/* ─── MAIN ─── */
+.main { margin-left: 220px; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+.topbar {
+  background: var(--cream); border-bottom: 1px solid var(--cream3);
+  padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.topbar-left h2 { font-size: 18px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); font-family: var(--lora); }
+.topbar-left .sub { font-size: 12px; color: var(--text4); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--r-sm); border: 1px solid var(--cream3); background: #fff; color: var(--text2); font-size: 12px; font-weight: 500; cursor: pointer; transition: all .15s; font-family: var(--geist); box-shadow: var(--shadow); }
+.btn:hover { border-color: var(--sand); background: var(--cream2); }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(196,98,45,0.25); }
+.btn-accent:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn svg { width: 13px; height: 13px; }
+
+/* ─── VIEWS ─── */
+.view { display: none; flex: 1; overflow: hidden; }
+.view.active { display: flex; flex-direction: column; }
+
+/* ─── BOARD VIEW ─── */
+.board-toolbar {
+  padding: 14px 28px 0; display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+.view-tabs { display: flex; gap: 2px; background: var(--cream2); border-radius: var(--r-sm); padding: 3px; border: 1px solid var(--cream3); }
+.view-tab { padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text3); cursor: pointer; transition: all .15s; display: flex; align-items: center; gap: 5px; }
+.view-tab:hover { color: var(--text); }
+.view-tab.active { background: #fff; color: var(--text); box-shadow: var(--shadow); }
+.view-tab svg { width: 13px; height: 13px; }
+.filter-pills { display: flex; gap: 6px; }
+.fpill { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 500; border: 1px solid var(--cream3); background: #fff; color: var(--text3); cursor: pointer; transition: all .15s; }
+.fpill:hover { border-color: var(--sand); color: var(--text); }
+.fpill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ml-auto { margin-left: auto; }
+
+.board-scroll { flex: 1; overflow-x: auto; overflow-y: hidden; padding: 16px 28px 24px; display: flex; gap: 14px; }
+.board-scroll::-webkit-scrollbar { height: 4px; }
+.board-scroll::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 2px; }
+
+.col { width: 280px; min-width: 280px; display: flex; flex-direction: column; gap: 0; }
+.col-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: var(--r) var(--r) 0 0; margin-bottom: 1px; }
+.col-title { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.col-count { font-size: 11px; font-weight: 500; opacity: 0.7; }
+.col-body { background: var(--cream2); border-radius: 0 0 var(--r) var(--r); border: 1px solid var(--cream3); border-top: none; flex: 1; overflow-y: auto; padding: 8px; min-height: 200px; }
+.col-body::-webkit-scrollbar { width: 3px; }
+.col-body::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 2px; }
+
+.col-todo .col-header { background: linear-gradient(135deg, #f0ece4, #e8e3d8); }
+.col-todo .col-title { color: var(--text2); }
+.col-progress .col-header { background: linear-gradient(135deg, #dde8f5, #c8d8ef); }
+.col-progress .col-title { color: var(--blue); }
+.col-review .col-header { background: linear-gradient(135deg, #fdecd9, #f8dfc8); }
+.col-review .col-title { color: var(--accent); }
+.col-done .col-header { background: linear-gradient(135deg, #d8efe5, #c5e3d5); }
+.col-done .col-title { color: var(--green); }
+
+.card {
+  background: #fff; border-radius: var(--r-sm); border: 1px solid var(--cream3);
+  padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
+  transition: all .2s; box-shadow: var(--shadow);
+  animation: slideIn .2s ease;
+}
+.card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); border-color: var(--sand); }
+@keyframes slideIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.card-title { font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--text); }
+.card.done .card-title { text-decoration: line-through; color: var(--text4); }
+.card-prio { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.prio-high { background: var(--accent); }
+.prio-med { background: var(--amber); }
+.prio-low { background: var(--sand); }
+
+.card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.tag { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 4px; }
+.tag-src-gmail { background: rgba(234,67,53,0.1); color: #c0392b; }
+.tag-src-slack { background: rgba(224,30,90,0.1); color: #a0143e; }
+.tag-src-zoom { background: rgba(37,100,235,0.1); color: #1e40af; }
+.tag-src-cal { background: var(--purple-bg); color: var(--purple); }
+.tag-src-claude { background: rgba(196,98,45,0.12); color: var(--accent); }
+.tag-src-manual { background: var(--cream2); color: var(--text3); border: 1px solid var(--cream3); }
+.tag-src-sheet { background: rgba(61,122,90,0.12); color: var(--green); }
+.tag-cat { background: var(--cream2); color: var(--text2); border: 1px solid var(--cream3); }
+
+.card-bottom { display: flex; align-items: center; justify-content: space-between; }
+.card-due { font-size: 11px; color: var(--text4); display: flex; align-items: center; gap: 4px; }
+.card-due.overdue { color: var(--red); font-weight: 500; }
+.card-due.today { color: var(--amber); font-weight: 500; }
+.card-due svg { width: 11px; height: 11px; }
+.card-check { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--cream3); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; flex-shrink: 0; }
+.card-check:hover { border-color: var(--green); }
+.card-check.done { background: var(--green); border-color: var(--green); }
+.card-check.done::after { content:''; width:8px; height:5px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:rotate(-45deg) translateY(-1px); display:block; }
+
+.card-event { font-size: 10px; color: var(--purple); font-style: italic; margin-bottom: 5px; }
+
+.add-card-btn { width: 100%; padding: 8px; border-radius: var(--r-sm); border: 1.5px dashed var(--sand); background: none; color: var(--text4); font-size: 12px; cursor: pointer; transition: all .15s; display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 4px; }
+.add-card-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+/* ─── GANTT VIEW ─── */
+.gantt-wrap { flex: 1; overflow: auto; padding: 20px 28px; }
+.gantt-wrap::-webkit-scrollbar { height: 4px; width: 4px; }
+.gantt-wrap::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 2px; }
+
+.gantt-header { display: flex; margin-bottom: 4px; }
+.gantt-label-col { width: 240px; min-width: 240px; font-size: 11px; font-weight: 600; color: var(--text3); padding: 0 12px 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+.gantt-dates { display: flex; flex: 1; }
+.gantt-day { flex: 1; min-width: 36px; text-align: center; font-size: 10px; color: var(--text4); padding-bottom: 8px; font-weight: 500; }
+.gantt-day.today { color: var(--accent); font-weight: 700; }
+.gantt-day.weekend { color: var(--cream3); }
+
+.gantt-row { display: flex; align-items: center; border-top: 1px solid var(--cream3); min-height: 44px; }
+.gantt-row:hover { background: var(--cream2); }
+.gantt-row-label { width: 240px; min-width: 240px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; }
+.gantt-row-title { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.3; }
+.gantt-row-sub { font-size: 10px; color: var(--text4); margin-top: 1px; }
+.gantt-row-prio { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.gantt-track { display: flex; flex: 1; align-items: center; position: relative; min-height: 44px; }
+.gantt-cell { flex: 1; min-width: 36px; height: 100%; border-left: 1px solid var(--cream3); position: relative; }
+.gantt-cell.today-col { background: rgba(196,98,45,0.05); }
+.gantt-bar {
+  position: absolute; height: 22px; border-radius: 6px;
+  top: 50%; transform: translateY(-50%);
+  display: flex; align-items: center; padding: 0 8px;
+  font-size: 10px; font-weight: 600; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  cursor: pointer; transition: filter .15s;
+}
+.gantt-bar:hover { filter: brightness(1.08); }
+.gantt-bar.prio-high { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.gantt-bar.prio-med { background: linear-gradient(90deg, #b5750a, #d4921c); }
+.gantt-bar.prio-low { background: linear-gradient(90deg, #6b8fa0, #7ba3b8); }
+.gantt-bar.done-bar { background: linear-gradient(90deg, #5a9e78, #72b891); opacity: 0.65; }
+
+.gantt-group-row { background: var(--cream2); }
+.gantt-group-row .gantt-row-title { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ─── AGENT VIEW ─── */
+.agent-layout { display: flex; flex: 1; overflow: hidden; gap: 0; }
+.agent-left { width: 340px; min-width: 340px; border-right: 1px solid var(--cream3); display: flex; flex-direction: column; background: #fff; }
+.agent-right { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.agent-left-header { padding: 16px 18px; border-bottom: 1px solid var(--cream3); }
+.agent-left-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.agent-left-sub { font-size: 11px; color: var(--text4); line-height: 1.5; }
+
+.cadence-section { padding: 14px 18px; border-bottom: 1px solid var(--cream3); }
+.cadence-label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.cadence-textarea {
+  width: 100%; background: var(--cream); border: 1px solid var(--cream3);
+  border-radius: var(--r-sm); padding: 10px 12px; color: var(--text);
+  font-family: var(--geist); font-size: 12px; outline: none; resize: none;
+  line-height: 1.55; min-height: 90px; transition: border-color .15s;
+}
+.cadence-textarea:focus { border-color: var(--accent); background: #fff; }
+.cadence-textarea::placeholder { color: var(--text4); }
+
+.cadence-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.cadence-chip { font-size: 10px; padding: 3px 9px; border-radius: 20px; background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(196,98,45,0.2); cursor: pointer; transition: all .15s; font-weight: 500; }
+.cadence-chip:hover { background: var(--accent); color: #fff; }
+
+.scan-grid { padding: 14px 18px; border-bottom: 1px solid var(--cream3); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.scan-tile {
+  background: var(--cream); border: 1px solid var(--cream3); border-radius: var(--r-sm);
+  padding: 10px 11px; cursor: pointer; transition: all .15s; display: flex; align-items: center; gap: 8px;
+}
+.scan-tile:hover { border-color: var(--sand); background: #fff; box-shadow: var(--shadow); }
+.scan-tile.loading { opacity: 0.6; pointer-events: none; }
+.scan-tile-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stile-gmail .scan-tile-icon { background: rgba(234,67,53,0.1); color: #c0392b; }
+.stile-slack .scan-tile-icon { background: rgba(224,30,90,0.1); color: #a0143e; }
+.stile-zoom .scan-tile-icon { background: rgba(37,100,235,0.1); color: #1e40af; }
+.stile-cal .scan-tile-icon { background: var(--purple-bg); color: var(--purple); }
+.stile-sheet .scan-tile-icon { background: var(--green-bg); color: var(--green); }
+.stile-claude .scan-tile-icon { background: var(--accent-bg); color: var(--accent); }
+.scan-tile-text .t1 { font-size: 12px; font-weight: 500; color: var(--text); }
+.scan-tile-text .t2 { font-size: 10px; color: var(--text4); margin-top: 1px; }
+
+/* ─── CHAT ─── */
+.chat-messages { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 2px; }
+
+.msg { max-width: 82%; }
+.msg-agent { align-self: flex-start; }
+.msg-user { align-self: flex-end; }
+.msg-label { font-size: 10px; font-weight: 600; color: var(--text4); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.06em; }
+.msg-user .msg-label { text-align: right; }
+.msg-bubble { padding: 11px 15px; border-radius: 14px; font-size: 13px; line-height: 1.6; }
+.msg-agent .msg-bubble { background: #fff; border: 1px solid var(--cream3); border-radius: 14px 14px 14px 4px; color: var(--text); box-shadow: var(--shadow); }
+.msg-user .msg-bubble { background: var(--text); color: #fff; border-radius: 14px 14px 4px 14px; }
+.msg-bubble ul { padding-left: 16px; margin-top: 6px; }
+.msg-bubble li { margin-bottom: 4px; }
+.msg-bubble strong { color: var(--accent); font-weight: 600; }
+
+.typing-indicator { align-self: flex-start; display: none; }
+.typing-indicator.show { display: flex; }
+.typing-bubble { background: #fff; border: 1px solid var(--cream3); border-radius: 14px; padding: 10px 16px; display: flex; gap: 5px; align-items: center; box-shadow: var(--shadow); }
+.typing-bubble span { width: 5px; height: 5px; background: var(--sand); border-radius: 50%; animation: bounce 1.3s infinite; }
+.typing-bubble span:nth-child(2) { animation-delay: .2s; }
+.typing-bubble span:nth-child(3) { animation-delay: .4s; }
+
+.chat-input-area { border-top: 1px solid var(--cream3); background: #fff; padding: 16px 20px; }
+.chat-input-box { display: flex; gap: 10px; align-items: flex-end; background: var(--cream); border: 1.5px solid var(--cream3); border-radius: 14px; padding: 10px 14px; transition: all .15s; }
+.chat-input-box:focus-within { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(196,98,45,0.08); }
+.chat-in { flex: 1; background: none; border: none; outline: none; color: var(--text); font-family: var(--geist); font-size: 13px; resize: none; min-height: 22px; max-height: 120px; line-height: 1.5; }
+.chat-in::placeholder { color: var(--text4); }
+.chat-send { width: 32px; height: 32px; border-radius: 10px; background: var(--accent); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; flex-shrink: 0; }
+.chat-send:hover { background: var(--accent2); transform: scale(1.05); }
+.chat-send svg { color: #fff; width: 14px; height: 14px; }
+
+/* ─── CLAUDE PROJECTS VIEW ─── */
+.projects-layout { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.projects-header { padding: 16px 28px 12px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; border-bottom: 1px solid var(--cream3); }
+.projects-body { flex: 1; overflow-y: auto; padding: 20px 28px; display: flex; flex-direction: column; gap: 12px; }
+.projects-body::-webkit-scrollbar { width: 4px; }
+.projects-body::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 2px; }
+
+.project-card {
+  background: #fff; border: 1px solid var(--cream3); border-radius: var(--r);
+  box-shadow: var(--shadow); overflow: hidden; transition: all .2s;
+}
+.project-card:hover { box-shadow: var(--shadow-md); }
+.project-card-header { padding: 14px 18px 12px; display: flex; align-items: flex-start; gap: 12px; }
+.project-card-icon { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+.project-card-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.project-card-tldr { font-size: 12px; color: var(--text3); line-height: 1.5; font-family: var(--lora); font-style: italic; }
+.project-card-meta { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.project-card-tasks { padding: 0 18px 14px; display: flex; flex-direction: column; gap: 6px; }
+.project-task-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--cream); cursor: pointer; transition: background .15s; }
+.project-task-row:hover { background: var(--cream2); }
+.ptask-chk { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--sand); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
+.ptask-chk:hover { border-color: var(--green); }
+.ptask-chk.done { background: var(--green); border-color: var(--green); }
+.ptask-chk.done::after { content:''; width:7px; height:4px; border-left:1.5px solid #fff; border-bottom:1.5px solid #fff; transform:rotate(-45deg) translateY(-0.5px); display:block; }
+.ptask-title { font-size: 12px; color: var(--text2); flex: 1; }
+.ptask-title.done { text-decoration: line-through; color: var(--text4); }
+.ptask-prio { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
+.ptask-prio.hi { background: var(--red-bg); color: var(--red); }
+.ptask-prio.med { background: var(--amber-bg); color: var(--amber); }
+.ptask-prio.lo { background: var(--cream2); color: var(--text4); }
+
+.project-expand-btn { width: 100%; padding: 8px; border: none; background: none; font-size: 11px; color: var(--text4); cursor: pointer; border-top: 1px solid var(--cream3); transition: all .15s; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.project-expand-btn:hover { background: var(--cream); color: var(--text2); }
+
+/* ─── SHEET IMPORT ─── */
+.sheet-modal { position: fixed; inset: 0; background: rgba(26,23,20,0.45); z-index: 100; display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.sheet-modal.open { display: flex; }
+.sheet-panel { background: #fff; border-radius: var(--r); box-shadow: var(--shadow-md); width: 560px; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; }
+.sheet-panel-header { padding: 18px 22px; border-bottom: 1px solid var(--cream3); display: flex; align-items: center; justify-content: space-between; }
+.sheet-panel-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.sheet-panel-body { padding: 18px 22px; overflow-y: auto; flex: 1; }
+.sheet-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.sheet-input { width: 100%; background: var(--cream); border: 1.5px solid var(--cream3); border-radius: var(--r-sm); padding: 10px 12px; color: var(--text); font-family: var(--geist); font-size: 13px; outline: none; margin-bottom: 14px; transition: border-color .15s; }
+.sheet-input:focus { border-color: var(--accent); }
+.sheet-paste-area { width: 100%; background: var(--cream); border: 1.5px solid var(--cream3); border-radius: var(--r-sm); padding: 10px 12px; color: var(--text); font-family: var(--geist); font-size: 12px; outline: none; resize: vertical; min-height: 140px; margin-bottom: 14px; transition: border-color .15s; line-height: 1.5; }
+.sheet-paste-area:focus { border-color: var(--accent); }
+.sheet-panel-footer { padding: 14px 22px; border-top: 1px solid var(--cream3); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ─── TOAST ─── */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: #fff; padding: 10px 18px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; opacity: 0; transition: all .25s; z-index: 200; white-space: nowrap; box-shadow: var(--shadow-md); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ─── MISC ─── */
+.close-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--cream3); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text3); transition: all .15s; }
+.close-btn:hover { background: var(--cream2); }
+.spinner { display: none; width: 12px; height: 12px; border: 2px solid rgba(196,98,45,0.25); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+.spinner.show { display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0);opacity:.4;} 30%{transform:translateY(-4px);opacity:1;} }
+
+.empty-col { text-align: center; padding: 24px 12px; color: var(--text4); font-size: 12px; }
+.section-divider { font-size: 11px; font-weight: 600; color: var(--text4); text-transform: uppercase; letter-spacing: 0.07em; padding: 10px 0 4px; border-top: 1px solid var(--cream3); margin-top: 8px; }
+.stat-row { display: flex; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--cream3); flex-shrink: 0; }
+.stat-pill { flex: 1; background: var(--cream); border-radius: var(--r-sm); padding: 8px 12px; text-align: center; }
+.stat-pill .sv { font-size: 18px; font-weight: 600; color: var(--text); font-family: var(--lora); }
+.stat-pill .sl { font-size: 10px; color: var(--text4); margin-top: 1px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="av">C</div>
+    <div class="name">Chanel</div>
+    <div class="role">Field Growth Manager · Similarweb</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Workspace</div>
+    <div class="nav-item active" onclick="switchView('board', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+      Board
+      <span class="nav-badge" id="boardBadge">0</span>
+    </div>
+    <div class="nav-item" onclick="switchView('gantt', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M2 4h6M2 8h10M2 12h4M14 4h0M12 12h2"/><rect x="8" y="3" width="4" height="2" rx="1"/><rect x="12" y="7" width="2" height="2" rx="1"/><rect x="6" y="11" width="6" height="2" rx="1"/></svg>
+      Gantt
+    </div>
+    <div class="nav-item" onclick="switchView('agent', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6 9.5c0-1.1.7-2 2-2s2 .9 2 2M8 5.5v.5"/></svg>
+      Agent
+    </div>
+    <div class="nav-section">Projects</div>
+    <div class="nav-item" onclick="switchView('projects', this)">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M2 3h5l1.5 2H14v8H2z"/></svg>
+      Claude Projects
+      <span class="nav-badge" id="projBadge" style="background:var(--purple)">0</span>
+    </div>
+    <div class="nav-section">Sources</div>
+    <div class="nav-item" onclick="openSheetModal()">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M2 6h12M6 6v8"/></svg>
+      Import Sheet
+    </div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sync-time"><span class="sync-dot"></span>Agent active</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2 id="viewTitle">Task Board</h2>
+      <div class="sub" id="viewSub">Field Growth Manager · Similarweb NYC</div>
+    </div>
+    <div class="topbar-right">
+      <span id="saveIndicator" style="font-size:11px;color:var(--text4);display:none;align-items:center;gap:5px;white-space:nowrap"></span>
+      <button class="btn" onclick="openSetupModal()" id="sheetSetupBtn" title="Configure Google Sheet backend">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><rect x="2" y="1" width="12" height="14" rx="1.5"/><path d="M2 6h12M6 1v14"/></svg>
+        <span id="sheetBtnLabel">Connect Sheet</span>
+      </button>
+      <button class="btn" onclick="clearAllData()" title="Reset to default seed data">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg>
+        Reset
+      </button>
+      <button class="btn" onclick="openSheetModal()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M2 6h12M6 6v8"/></svg>
+        Import Sheet
+      </button>
+      <button class="btn btn-accent" onclick="switchView('agent', document.querySelector('.nav-item:nth-child(5)'))">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12" /></svg>
+        Add Task
+      </button>
+    </div>
+  </div>
+
+  <!-- BOARD VIEW -->
+  <div class="view active" id="view-board">
+    <div class="board-toolbar">
+      <div class="view-tabs">
+        <div class="view-tab active" onclick="setBoardFilter('all',this)">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 14 14"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/><rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1"/></svg>
+          All tasks
+        </div>
+        <div class="view-tab" onclick="setBoardFilter('high',this)">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 14 14"><path d="M7 2v10M3 6l4-4 4 4"/></svg>
+          High priority
+        </div>
+        <div class="view-tab" onclick="setBoardFilter('prep',this)">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 14 14"><rect x="1" y="2" width="12" height="11" rx="1.5"/><path d="M1 5h12M4 1v2M10 1v2"/></svg>
+          Meeting prep
+        </div>
+      </div>
+      <div class="filter-pills">
+        <span class="fpill active" onclick="setSourceFilter('all',this)">All</span>
+        <span class="fpill" onclick="setSourceFilter('claude',this)">Claude</span>
+        <span class="fpill" onclick="setSourceFilter('calendar',this)">Prep</span>
+        <span class="fpill" onclick="setSourceFilter('gmail',this)">Gmail</span>
+        <span class="fpill" onclick="setSourceFilter('sheet',this)">Sheet</span>
+      </div>
+    </div>
+
+    <div class="board-scroll" id="boardScroll">
+      <div class="col col-todo">
+        <div class="col-header"><span class="col-title">To Do</span><span class="col-count" id="cnt-todo">0</span></div>
+        <div class="col-body" id="col-todo"></div>
+      </div>
+      <div class="col col-progress">
+        <div class="col-header"><span class="col-title">In Progress</span><span class="col-count" id="cnt-progress">0</span></div>
+        <div class="col-body" id="col-progress"></div>
+      </div>
+      <div class="col col-review">
+        <div class="col-header"><span class="col-title">Review</span><span class="col-count" id="cnt-review">0</span></div>
+        <div class="col-body" id="col-review"></div>
+      </div>
+      <div class="col col-done">
+        <div class="col-header"><span class="col-title">Done</span><span class="col-count" id="cnt-done">0</span></div>
+        <div class="col-body" id="col-done"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GANTT VIEW -->
+  <div class="view" id="view-gantt">
+    <div class="gantt-wrap" id="ganttWrap"></div>
+  </div>
+
+  <!-- AGENT VIEW -->
+  <div class="view" id="view-agent">
+    <div class="agent-layout">
+      <div class="agent-left">
+        <div class="agent-left-header">
+          <div class="agent-left-title">Task Agent</div>
+          <div class="agent-left-sub">I know your role, your deals, and your calendar. Tell me what's going on and I'll turn it into tasks.</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-pill"><div class="sv" id="stat-open">0</div><div class="sl">Open</div></div>
+          <div class="stat-pill"><div class="sv" id="stat-prep">0</div><div class="sl">Prep tasks</div></div>
+          <div class="stat-pill"><div class="sv" id="stat-done">0</div><div class="sl">Done</div></div>
+        </div>
+
+        <div class="cadence-section">
+          <div class="cadence-label">Operational context</div>
+          <textarea class="cadence-textarea" id="cadenceInput" oninput="debounceSave()" placeholder="Describe your current priorities, cadences, or anything the agent should know...&#10;&#10;e.g. Mini Boards is next Thursday. Q2 pipeline coverage review with Elbert on Friday. Working on GTM strategy doc for leadership. RevOps reporting due EOW."></textarea>
+          <div class="cadence-chips">
+            <span class="cadence-chip" onclick="addCadence('Mini Boards prep this week')">Mini Boards prep</span>
+            <span class="cadence-chip" onclick="addCadence('Q2 pipeline coverage review cycle')">Q2 pipeline review</span>
+            <span class="cadence-chip" onclick="addCadence('GTM strategy planning in progress')">GTM strategy</span>
+            <span class="cadence-chip" onclick="addCadence('Revenue operations reporting due')">RevOps reporting</span>
+            <span class="cadence-chip" onclick="addCadence('Territory planning phase')">Territory planning</span>
+            <span class="cadence-chip" onclick="addCadence('End of month deal push')">EOM deal push</span>
+          </div>
+        </div>
+
+        <div class="scan-grid">
+          <div class="scan-tile stile-gmail" id="stile-gmail" onclick="runScan('gmail')">
+            <div class="scan-tile-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1.5"/><polyline points="1,3 8,9.5 15,3"/></svg></div>
+            <div class="scan-tile-text"><div class="t1">Gmail</div><div class="t2">Scan inbox</div></div>
+          </div>
+          <div class="scan-tile stile-slack" id="stile-slack" onclick="runScan('slack')">
+            <div class="scan-tile-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><circle cx="5" cy="5" r="1.8"/><circle cx="5" cy="11" r="1.8"/><path d="M6.8 5h7M6.8 11h7"/></svg></div>
+            <div class="scan-tile-text"><div class="t1">Slack</div><div class="t2">Scan messages</div></div>
+          </div>
+          <div class="scan-tile stile-zoom" id="stile-zoom" onclick="runScan('zoom')">
+            <div class="scan-tile-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><rect x="1" y="4" width="10" height="8" rx="1.5"/><polyline points="11,6 15,4 15,12 11,10"/></svg></div>
+            <div class="scan-tile-text"><div class="t1">Zoom</div><div class="t2">Transcript</div></div>
+          </div>
+          <div class="scan-tile stile-cal" id="stile-cal" onclick="syncCalendar()">
+            <div class="scan-tile-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="13" rx="1.5"/><path d="M1 7h14M5 1v3M11 1v3"/></svg></div>
+            <div class="scan-tile-text"><div class="t1">Calendar</div><div class="t2">Sync &amp; prep</div></div>
+          </div>
+          <div class="scan-tile stile-sheet" id="stile-sheet" onclick="openSheetModal()" style="grid-column:span 1">
+            <div class="scan-tile-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><rect x="2" y="1" width="12" height="14" rx="1.5"/><path d="M2 6h12M6 1v14"/></svg></div>
+            <div class="scan-tile-text"><div class="t1">Import CSV</div><div class="t2">Paste sheet data</div></div>
+          </div>
+          <div class="scan-tile" id="stile-sheetpush" onclick="pushAndPull()" style="grid-column:span 1;border-color:var(--green);background:var(--green-bg)">
+            <div class="scan-tile-icon" style="background:var(--green-bg);color:var(--green)"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 2v12M4 10l4 4 4-4M2 6l4-4 4 4"/></svg></div>
+            <div class="scan-tile-text"><div class="t1" style="color:var(--green)">Sync Sheet</div><div class="t2">Push &amp; pull live</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT RIGHT -->
+      <div class="agent-right">
+        <div class="chat-messages" id="chatMsgs">
+          <div class="msg msg-agent">
+            <div class="msg-label">Agent</div>
+            <div class="msg-bubble">
+              Hi Chanel! I'm your Field Growth task agent. I know your full scope — revenue operations, pipeline strategy, GTM programs, OEM data licensing, territory planning, and cross-functional initiatives at Similarweb.<br><br>
+              I can:<br><ul>
+                <li>Generate <strong>specific tasks</strong> across your full Field Growth remit</li>
+                <li>Build <strong>meeting prep checklists</strong> from your calendar</li>
+                <li>Turn Gmail, Slack &amp; Zoom threads into tracked tasks</li>
+                <li>Import your <strong>Google Sheet projects</strong> as task groups</li>
+                <li>Organize everything on the <strong>board + Gantt</strong></li>
+              </ul><br>
+              What's top of mind today?
+            </div>
+          </div>
+        </div>
+        <div class="typing-indicator" id="typing"><div class="typing-bubble"><span></span><span></span><span></span></div></div>
+        <div class="chat-input-area">
+          <div class="chat-input-box">
+            <textarea class="chat-in" id="chatIn" placeholder="e.g. Mini Boards is Thursday — what do I need to prep?" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            <button class="chat-send" onclick="sendMsg()">
+              <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 16 16"><line x1="8" y1="14" x2="8" y2="2"/><polyline points="4,6 8,2 12,6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLAUDE PROJECTS VIEW -->
+  <div class="view" id="view-projects">
+    <div class="projects-layout">
+      <div class="projects-header">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:var(--text)">Claude Projects</div>
+          <div style="font-size:12px;color:var(--text4);margin-top:2px">Conversations from Claude turned into tracked task groups</div>
+        </div>
+        <button class="btn" onclick="generateProjectFromChat()">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v6M5 8h6"/></svg>
+          New from chat
+        </button>
+      </div>
+      <div class="projects-body" id="projectsBody">
+        <div style="text-align:center;padding:40px 20px;color:var(--text4)">
+          <div style="font-size:32px;margin-bottom:12px">📁</div>
+          <div style="font-size:14px;font-weight:500;color:var(--text3);margin-bottom:6px">No projects yet</div>
+          <div style="font-size:12px">Scan sources or chat with the agent to create project groups</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+
+<!-- GOOGLE SHEETS SETUP MODAL -->
+<div class="sheet-modal" id="setupModal">
+  <div class="sheet-panel" style="max-width:520px">
+    <div class="sheet-panel-header">
+      <div>
+        <div class="sheet-panel-title">Connect Google Sheet</div>
+        <div style="font-size:12px;color:var(--text4);margin-top:3px">Your tasks will sync live to your Sheet — every change pushes back automatically</div>
+      </div>
+      <button class="close-btn" onclick="closeSetupModal()">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg>
+      </button>
+    </div>
+    <div class="sheet-panel-body">
+
+      <div style="background:var(--cream2);border:1px solid var(--cream3);border-radius:var(--r-sm);padding:14px 16px;margin-bottom:18px;font-size:12px;line-height:1.7;color:var(--text2)">
+        <strong style="color:var(--text);font-weight:600">Quick setup (2 min):</strong><br>
+        1. Open your Google Sheet → <strong>Extensions → Apps Script</strong><br>
+        2. Paste the Apps Script below → <strong>Save &amp; Run</strong> → authorize access<br>
+        3. Copy your Sheet ID from the URL and paste below<br>
+        4. Get an access token from <a href="https://developers.google.com/oauthplayground" target="_blank" style="color:var(--accent)">OAuth Playground</a> (scope: <code style="background:var(--cream3);padding:1px 5px;border-radius:3px">https://www.googleapis.com/auth/spreadsheets</code>)
+      </div>
+
+      <div class="sheet-label">Apps Script — paste this into your Sheet's script editor</div>
+      <div style="position:relative;margin-bottom:16px">
+        <textarea class="sheet-paste-area" id="appsScriptDisplay" style="min-height:120px;font-family:monospace;font-size:11px;background:#1a1714;color:#4ade80;border-color:#2a2d38" readonly>function createTaskSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  // Create Tasks tab
+  let t = ss.getSheetByName('Tasks') || ss.insertSheet('Tasks');
+  t.clearContents();
+  t.getRange(1,1,1,9).setValues([['id','title','priority','category','due','source','status','event','project']]);
+  t.getRange(1,1,1,9).setFontWeight('bold').setBackground('#f3f0ea');
+  t.setFrozenRows(1);
+  // Create Projects tab
+  let p = ss.getSheetByName('Projects') || ss.insertSheet('Projects');
+  p.clearContents();
+  p.getRange(1,1,1,6).setValues([['id','name','icon','tldr','source','color']]);
+  p.getRange(1,1,1,6).setFontWeight('bold').setBackground('#f3f0ea');
+  p.setFrozenRows(1);
+  SpreadsheetApp.getUi().alert('Done! Tasks and Projects tabs are ready.');
+}</textarea>
+        <button onclick="navigator.clipboard.writeText(document.getElementById('appsScriptDisplay').value);toast('Copied!')" style="position:absolute;top:8px;right:8px;font-size:10px;padding:4px 10px;background:var(--surface2,#1e2028);color:#4ade80;border:1px solid #2a2d38;border-radius:5px;cursor:pointer;font-family:var(--geist)">Copy</button>
+      </div>
+
+      <div class="sheet-label">Sheet ID <span style="font-weight:400;color:var(--text4)">(from URL: .../spreadsheets/d/<strong>THIS_PART</strong>/edit)</span></div>
+      <input class="sheet-input" id="setupSheetId" placeholder="1xHoJtAZwq4qSirk-XVPDJPizZUaVh6iDg9eAPuzPreQ" value="1xHoJtAZwq4qSirk-XVPDJPizZUaVh6iDg9eAPuzPreQ">
+
+      <div class="sheet-label">OAuth Access Token <span style="font-weight:400;color:var(--text4)">(from OAuth Playground — expires hourly)</span></div>
+      <input class="sheet-input" id="setupToken" placeholder="ya29.a0..." type="password">
+
+      <div style="background:var(--amber-bg,rgba(181,117,10,0.1));border:1px solid rgba(181,117,10,0.2);border-radius:var(--r-sm);padding:10px 14px;font-size:11px;color:var(--amber);line-height:1.6">
+        <strong>Token expires</strong> — OAuth tokens last ~1 hour. For a permanent setup, use a service account or run the app from a server. For daily use, grabbing a fresh token from OAuth Playground takes 30 seconds.
+      </div>
+    </div>
+    <div class="sheet-panel-footer">
+      <button class="btn" onclick="closeSetupModal()">Skip (use locally)</button>
+      <button class="btn" onclick="testSheetConnection()">
+        <span class="spinner" id="testSpinner"></span>
+        Test connection
+      </button>
+      <button class="btn btn-accent" onclick="connectAndLoad()">
+        <span class="spinner" id="connectSpinner"></span>
+        Connect &amp; load
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET IMPORT MODAL -->
+<div class="sheet-modal" id="sheetModal">
+  <div class="sheet-panel">
+    <div class="sheet-panel-header">
+      <div class="sheet-panel-title">Import from Google Sheet</div>
+      <button class="close-btn" onclick="closeSheetModal()">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg>
+      </button>
+    </div>
+    <div class="sheet-panel-body">
+      <div class="sheet-label">Sheet URL</div>
+      <input class="sheet-input" id="sheetUrl" value="https://docs.google.com/spreadsheets/d/1xHoJtAZwq4qSirk-XVPDJPizZUaVh6iDg9eAPuzPreQ/edit?gid=0" placeholder="Paste Google Sheet URL...">
+      <div class="sheet-label">Or paste sheet data (CSV / tab-separated)</div>
+      <textarea class="sheet-paste-area" id="sheetPaste" placeholder="Paste your CSV or tab-separated data here, or use the sample Field Growth workstream data below..."></textarea>
+      <button class="btn" onclick="loadSampleData()" style="margin-bottom:10px">Load sample Field Growth data</button>
+      <div style="font-size:11px;color:var(--text4);line-height:1.6">
+        The agent will parse your sheet and create project task groups for each row/initiative. Columns like Workstream, Initiative, Owner, Status, Next Steps, and Due Date will be mapped to tasks automatically.
+      </div>
+    </div>
+    <div class="sheet-panel-footer">
+      <button class="btn" onclick="closeSheetModal()">Cancel</button>
+      <button class="btn btn-accent" onclick="importSheet()">
+        <span class="spinner" id="importSpinner"></span>
+        Import &amp; create tasks
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "https://api.anthropic.com/v1/messages";
+const MCP_GCAL = "https://calendarmcp.googleapis.com/mcp/v1";
+
+let tasks = [], projects = [], nextId = 1, nextProjId = 1;
+let boardFilter = 'all', sourceFilter = 'all', convHistory = [];
+
+const SYSTEM = `You are a task management agent for Chanel, Field Growth Manager at Similarweb NYC.
+
+ROLE & SCOPE:
+- Title: Field Growth Manager — broader than any single division
+- Core responsibilities: revenue operations, pipeline strategy & reviews, GTM planning, field enablement, cross-functional growth initiatives, OEM data licensing (one workstream among many)
+- Key colleagues: McAdory Lipscomb (OEM Sales Dir), Elbert Yun (OEM leadership), Christopher Munekawa, Dan Carr, Jamie Wang (LLM & AI div owner)
+- Active workstreams: Q2 pipeline coverage strategy, Mini Boards prep, GTM strategy for leadership, RevOps reporting cadences, OEM NNB territory planning (2,733 accounts, 9 verticals), LLM & AI book of business, Cortana GTM Intel tool rollout
+- Key meetings: Mini Boards (quarterly leadership review), Pipeline Review with Elbert, OEM Weekly Sync, LLM & AI Segment Update, RevOps syncs
+- Key accounts/initiatives: Bombora (data licensing), Perplexity/LLM prospects (with Jamie Wang), OEM territory vertical assignments
+
+When generating tasks, make them SPECIFIC. Examples:
+- NOT: "Prepare report" — YES: "Build Q2 pipeline coverage summary: flag deals below 3x coverage threshold by segment for Elbert review"
+- NOT: "Follow up on deal" — YES: "Follow up with Bombora legal on commercial terms — nudge McAdory if no response by EOD"
+- NOT: "Update strategy doc" — YES: "Draft GTM strategy section on LLM & AI segment positioning for Mini Boards leadership deck"
+
+Categories: Pipeline, RevOps, GTM Strategy, Outreach, Enablement, Admin, Prep, Research, Salesforce, Internal
+
+When taking action, emit JSON in <action> tags:
+<action>{"type":"add_task","tasks":[{"title":"...","priority":"high|medium|low","category":"...","due":"YYYY-MM-DD or null","source":"manual|gmail|slack|zoom|calendar|claude|sheet","status":"todo|progress|review","event":"meeting name or null","project":"project name or null"}]}</action>
+
+For "add_project" type:
+<action>{"type":"add_project","project":{"name":"...","icon":"...","tldr":"...","source":"claude","tasks":[...same task format...]}}</action>
+
+Always generate at least 3-5 specific, actionable tasks. Respond conversationally after the action block.`;
+
+// ── UTILS ──
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDate(d){ if(!d)return null; const t=new Date();t.setHours(0,0,0,0); if(d==='today')return t.toISOString().split('T')[0]; if(d==='tomorrow'){const tm=new Date(t);tm.setDate(t.getDate()+1);return tm.toISOString().split('T')[0];} return d; }
+function dueInfo(ds){ if(!ds)return null; const t=new Date();t.setHours(0,0,0,0); const d=new Date(ds+'T00:00:00'); const diff=Math.round((d-t)/86400000); if(diff<0)return{label:'Overdue',cls:'overdue'}; if(diff===0)return{label:'Today',cls:'today'}; if(diff===1)return{label:'Tomorrow',cls:''}; return{label:d.toLocaleDateString('en-US',{month:'short',day:'numeric'}),cls:''}; }
+function toast(msg){ const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800); }
+function autoResize(el){ el.style.height='auto';el.style.height=Math.min(el.scrollHeight,140)+'px'; }
+function handleKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();} }
+
+// ── VIEWS ──
+const viewMeta = { board:{title:'Task Board',sub:'Kanban view · Field Growth'}, gantt:{title:'Gantt Timeline',sub:'30-day view'}, agent:{title:'Task Agent',sub:'Chat to create & manage tasks'}, projects:{title:'Claude Projects',sub:'Conversations turned into task groups'} };
+function switchView(name, el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  const m=viewMeta[name];
+  document.getElementById('viewTitle').textContent=m.title;
+  document.getElementById('viewSub').textContent=m.sub;
+  if(name==='gantt')renderGantt();
+  if(name==='projects')renderProjects();
+}
+
+// ── BOARD ──
+function srcTagClass(src){ return ({gmail:'tag-src-gmail',slack:'tag-src-slack',zoom:'tag-src-zoom',calendar:'tag-src-cal',claude:'tag-src-claude',sheet:'tag-src-sheet',manual:'tag-src-manual'})[src]||'tag-src-manual'; }
+function srcLabel(src){ return ({gmail:'Gmail',slack:'Slack',zoom:'Zoom',calendar:'Prep',claude:'Claude',sheet:'Sheet',manual:'Manual'})[src]||src; }
+
+function makeCard(t){
+  const di=dueInfo(t.due);
+  const srcCls=srcTagClass(t.source);
+  return `<div class="card${t.status==='done'?' done':''}" id="card-${t.id}">
+    <div class="card-top">
+      <div class="card-title">${esc(t.title)}</div>
+      <div class="card-prio prio-${t.priority||'low'}"></div>
+    </div>
+    ${t.event?`<div class="card-event">↗ ${esc(t.event)}</div>`:''}
+    <div class="card-tags">
+      ${t.source&&t.source!=='manual'?`<span class="tag ${srcCls}">${srcLabel(t.source)}</span>`:''}
+      ${t.category?`<span class="tag tag-cat">${esc(t.category)}</span>`:''}
+      ${t.project?`<span class="tag" style="background:var(--purple-bg);color:var(--purple)">${esc(t.project)}</span>`:''}
+    </div>
+    <div class="card-bottom">
+      ${di?`<div class="card-due ${di.cls}"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/><path d="M6 3v3l2 2"/></svg>${di.label}</div>`:`<div></div>`}
+      <div class="card-check ${t.status==='done'?'done':''}" onclick="cycleStatus(${t.id})"></div>
+    </div>
+  </div>`;
+}
+
+function renderBoard(){
+  const statuses=['todo','progress','review','done'];
+  let filtered=tasks;
+  if(boardFilter==='high') filtered=tasks.filter(t=>t.priority==='high'&&t.status!=='done');
+  else if(boardFilter==='prep') filtered=tasks.filter(t=>t.source==='calendar'&&t.status!=='done');
+  if(sourceFilter!=='all') filtered=filtered.filter(t=>t.source===sourceFilter);
+
+  statuses.forEach(s=>{
+    const col=document.getElementById('col-'+s);
+    const items=filtered.filter(t=>t.status===s);
+    document.getElementById('cnt-'+s).textContent=items.length;
+    col.innerHTML=items.length?items.map(makeCard).join('')+`<button class="add-card-btn" onclick="quickAdd('${s}')">+ Add task</button>`:`<div class="empty-col">Drop tasks here</div><button class="add-card-btn" onclick="quickAdd('${s}')">+ Add task</button>`;
+  });
+
+  const open=tasks.filter(t=>t.status!=='done').length;
+  document.getElementById('boardBadge').textContent=open;
+  document.getElementById('stat-open').textContent=open;
+  document.getElementById('stat-prep').textContent=tasks.filter(t=>t.source==='calendar'&&t.status!=='done').length;
+  document.getElementById('stat-done').textContent=tasks.filter(t=>t.status==='done').length;
+}
+
+function cycleStatus(id){
+  const t=tasks.find(x=>x.id===id); if(!t)return;
+  const cycle={todo:'progress',progress:'review',review:'done',done:'todo'};
+  t.status=cycle[t.status]||'todo';
+  renderBoard();
+  saveAll();
+  toast(`Moved to ${t.status}`);
+}
+
+function quickAdd(status){
+  const title=prompt('Task title:'); if(!title)return;
+  tasks.push({id:nextId++,title,priority:'medium',status,source:'manual',category:null,due:null,event:null,project:null});
+  renderBoard();
+  saveAll();
+  toast('Task added');
+}
+
+function setBoardFilter(f,el){ boardFilter=f; document.querySelectorAll('.view-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderBoard(); }
+function setSourceFilter(f,el){ sourceFilter=f; document.querySelectorAll('.fpill').forEach(t=>t.classList.remove('active')); el.classList.add('active'); renderBoard(); }
+
+// ── GANTT ──
+function renderGantt(){
+  const wrap=document.getElementById('ganttWrap');
+  const today=new Date(); today.setHours(0,0,0,0);
+  const days=30;
+  const dates=Array.from({length:days},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()+i);return d;});
+
+  const active=tasks.filter(t=>t.due&&t.status!=='done'||t.status==='progress');
+  if(!active.length&&tasks.length===0){
+    wrap.innerHTML='<div style="text-align:center;padding:60px 20px;color:var(--text4)"><div style="font-size:14px">No tasks with due dates yet.</div><div style="font-size:12px;margin-top:6px">Add tasks with due dates to see them on the Gantt.</div></div>';
+    return;
+  }
+
+  const tasksWithDue=tasks.filter(t=>t.due);
+  const grouped={};
+  tasksWithDue.forEach(t=>{ const g=t.project||t.category||t.source||'Other'; if(!grouped[g])grouped[g]=[]; grouped[g].push(t); });
+
+  const colW=40;
+  let html=`<div style="min-width:${240+days*colW}px">`;
+
+  // header
+  html+=`<div class="gantt-header"><div class="gantt-label-col">Task</div><div class="gantt-dates">`;
+  dates.forEach(d=>{
+    const isToday=d.getTime()===today.getTime();
+    const isWk=d.getDay()===0||d.getDay()===6;
+    html+=`<div class="gantt-day ${isToday?'today':''} ${isWk&&!isToday?'weekend':''}" style="min-width:${colW}px">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'}).split(' ')[1]}<br><span style="font-size:9px;opacity:0.6">${d.toLocaleDateString('en-US',{weekday:'short'})}</span></div>`;
+  });
+  html+=`</div></div>`;
+
+  // today line marker
+  const todayIdx=0;
+
+  Object.entries(grouped).forEach(([group,items])=>{
+    html+=`<div class="gantt-row gantt-group-row"><div class="gantt-row-label"><div class="gantt-row-title">${esc(group)}</div></div><div class="gantt-track">${dates.map((d,i)=>`<div class="gantt-cell${i===todayIdx?' today-col':''}" style="min-width:${colW}px"></div>`).join('')}</div></div>`;
+    items.forEach(t=>{
+      const dueD=new Date(t.due+'T00:00:00');
+      const startD=t.startDate?new Date(t.startDate+'T00:00:00'):new Date(dueD.getTime()-86400000*2);
+      const s=Math.round((startD-today)/86400000);
+      const e=Math.round((dueD-today)/86400000);
+      const barStart=Math.max(0,s);
+      const barEnd=Math.min(days-1,e);
+      const barW=(barEnd-barStart+1)*colW;
+      const barL=barStart*colW;
+      const pc={high:'prio-high',medium:'prio-med',low:'prio-low'}[t.priority]||'prio-low';
+      const di=dueInfo(t.due);
+
+      html+=`<div class="gantt-row"><div class="gantt-row-label">
+        <div class="gantt-row-prio prio-${t.priority||'low'}"></div>
+        <div><div class="gantt-row-title">${esc(t.title.length>28?t.title.slice(0,28)+'…':t.title)}</div>
+        <div class="gantt-row-sub">${di?di.label:''}</div></div>
+      </div><div class="gantt-track" style="position:relative">
+        ${dates.map((_,i)=>`<div class="gantt-cell${i===todayIdx?' today-col':''}" style="min-width:${colW}px"></div>`).join('')}
+        ${barW>0?`<div class="gantt-bar ${t.status==='done'?'done-bar':pc}" style="left:${barL}px;width:${barW}px">${esc(t.title.length>16?t.title.slice(0,16)+'…':t.title)}</div>`:''}
+      </div></div>`;
+    });
+  });
+
+  html+=`</div>`;
+  wrap.innerHTML=html;
+}
+
+// ── PROJECTS ──
+function renderProjects(){
+  const body=document.getElementById('projectsBody');
+  document.getElementById('projBadge').textContent=projects.length;
+  if(!projects.length){
+    body.innerHTML=`<div style="text-align:center;padding:40px 20px;color:var(--text4)"><div style="font-size:32px;margin-bottom:12px">📁</div><div style="font-size:14px;font-weight:500;color:var(--text3);margin-bottom:6px">No projects yet</div><div style="font-size:12px">Import your Google Sheet or chat with the agent to create project groups</div></div>`;
+    return;
+  }
+  body.innerHTML=projects.map(p=>{
+    const ptasks=tasks.filter(t=>t.project===p.name);
+    const done=ptasks.filter(t=>t.status==='done').length;
+    const total=ptasks.length;
+    const pct=total?Math.round(done/total*100):0;
+    return `<div class="project-card">
+      <div class="project-card-header">
+        <div class="project-card-icon" style="background:${p.color||'var(--accent-bg)'}">${p.icon||'📌'}</div>
+        <div style="flex:1">
+          <div class="project-card-title">${esc(p.name)}</div>
+          <div class="project-card-tldr">${esc(p.tldr||'')}</div>
+          <div class="project-card-meta">
+            <span class="tag tag-src-${p.source||'manual'}">${srcLabel(p.source||'manual')}</span>
+            <span style="font-size:11px;color:var(--text4)">${total} tasks · ${pct}% done</span>
+            <div style="flex:1;height:4px;background:var(--cream3);border-radius:2px;max-width:80px;overflow:hidden"><div style="height:100%;background:var(--green);border-radius:2px;width:${pct}%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="project-card-tasks">
+        ${ptasks.slice(0,5).map(t=>`<div class="project-task-row">
+          <div class="ptask-chk ${t.status==='done'?'done':''}" onclick="cycleStatus(${t.id});renderProjects()"></div>
+          <div class="ptask-title ${t.status==='done'?'done':''}">${esc(t.title)}</div>
+          <span class="ptask-prio ${t.priority==='high'?'hi':t.priority==='medium'?'med':'lo'}">${t.priority||'low'}</span>
+        </div>`).join('')}
+        ${ptasks.length>5?`<div style="font-size:11px;color:var(--text4);padding:6px 10px">+${ptasks.length-5} more tasks</div>`:''}
+      </div>
+      ${ptasks.length>5?`<button class="project-expand-btn" onclick="">View all ${total} tasks ↓</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── AGENT / CHAT ──
+function addMsg(role, html){
+  const c=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='msg msg-'+(role==='agent'?'agent':'user');
+  d.innerHTML=`<div class="msg-label">${role==='agent'?'Agent':'You'}</div><div class="msg-bubble">${html}</div>`;
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+
+function fmtBubble(t){
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^- (.+)/gm,'<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/s,'<ul>$1</ul>')
+    .replace(/\n/g,'<br>');
+}
+
+function processAction(a){
+  if(a.type==='add_task'&&a.tasks){
+    a.tasks.forEach(t=>tasks.push({id:nextId++,title:t.title,priority:t.priority||'medium',category:t.category||null,due:fmtDate(t.due),source:t.source||'manual',status:t.status||'todo',event:t.event||null,project:t.project||null}));
+    renderBoard(); saveAll(); toast(a.tasks.length+' tasks added');
+  }
+  if(a.type==='add_project'&&a.project){
+    const p=a.project;
+    const proj={id:nextProjId++,name:p.name,icon:p.icon||'📌',tldr:p.tldr||'',source:p.source||'claude',color:p.color||'var(--accent-bg)'};
+    projects.push(proj);
+    if(p.tasks){p.tasks.forEach(t=>tasks.push({id:nextId++,title:t.title,priority:t.priority||'medium',category:t.category||null,due:fmtDate(t.due),source:t.source||'claude',status:t.status||'todo',event:null,project:p.name}));}
+    renderBoard(); renderProjects(); saveAll();
+    toast('Project "'+p.name+'" created with '+( p.tasks?.length||0)+' tasks');
+  }
+}
+
+async function sendMsg(){
+  const inp=document.getElementById('chatIn');
+  const txt=inp.value.trim(); if(!txt) return;
+  inp.value=''; inp.style.height='auto';
+  addMsg('user',esc(txt));
+  document.getElementById('typing').classList.add('show');
+  document.getElementById('chatMsgs').scrollTop=99999;
+
+  const cadence=document.getElementById('cadenceInput').value;
+  const taskSummary=tasks.length?`Open tasks (${tasks.filter(t=>t.status!=='done').length}):\n`+tasks.filter(t=>t.status!=='done').slice(0,12).map(t=>`- ${t.title} (${t.priority}, ${t.status}, id:${t.id})`).join('\n'):'No tasks yet.';
+  const projSummary=projects.length?`Projects: ${projects.map(p=>p.name).join(', ')}`:'';
+  const ctxLine=cadence?`\nOPERATIONAL CONTEXT: ${cadence}`:'';
+
+  convHistory.push({role:'user',content:`${taskSummary}\n${projSummary}${ctxLine}\n\nUser: ${txt}`});
+  if(convHistory.length>16)convHistory=convHistory.slice(-12);
+
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:1200,system:SYSTEM,messages:convHistory,
+      mcp_servers:[{type:'url',url:MCP_GCAL,name:'gcal'}]
+    })});
+    const data=await res.json();
+    const raw=data.content?.filter(x=>x.type==='text').map(x=>x.text).join('')||'Something went wrong.';
+    convHistory.push({role:'assistant',content:raw});
+    const am=raw.match(/<action>([\s\S]*?)<\/action>/);
+    const disp=raw.replace(/<action>[\s\S]*?<\/action>/g,'').trim();
+    if(am){try{processAction(JSON.parse(am[1].trim()));}catch(e){}}
+    document.getElementById('typing').classList.remove('show');
+    addMsg('agent',fmtBubble(disp));
+  }catch(e){
+    document.getElementById('typing').classList.remove('show');
+    addMsg('agent','Connection error. Please check you\'re signed into Claude.ai.');
+  }
+}
+
+function addCadence(text){
+  const ta=document.getElementById('cadenceInput');
+  ta.value=(ta.value?ta.value+'\n':'')+text;
+  ta.focus();
+}
+
+// ── SCAN ──
+async function runScan(source){
+  const tile=document.getElementById('stile-'+source);
+  tile.classList.add('loading');
+  const cadence=document.getElementById('cadenceInput').value;
+  const cadCtx=cadence?`\nContext: ${cadence}`:'';
+  const prompts={
+    gmail:`You are Chanel's task agent. She is Field Growth Manager at Similarweb — her work spans pipeline strategy, RevOps, GTM planning, and OEM data licensing. Scan her Gmail inbox and extract 3-4 specific action items. Focus on: pipeline review requests, RevOps deliverables, GTM asks from leadership, deal follow-ups (Bombora etc), Elbert/McAdory/Jamie requests.${cadCtx} Return ONLY an <action> block with type "add_task". Source = "gmail". Make tasks highly specific — name accounts, colleagues, and deliverables.`,
+    slack:`Extract 2-3 action items from Chanel's Slack. She is Field Growth Manager. Look for: pipeline strategy asks, RevOps requests, GTM doc reviews, things McAdory, Elbert, Christopher, Dan, or Jamie tagged her on.${cadCtx} Return ONLY an <action> block. Source = "slack". Be specific.`,
+    zoom:`Review a recent Zoom transcript for Chanel, Field Growth Manager at Similarweb. Extract 2-3 specific assignments she was given — likely around pipeline coverage, GTM strategy, RevOps reporting, Mini Boards prep, or territory planning.${cadCtx} Return ONLY an <action> block. Source = "zoom".`
+  };
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:800,system:SYSTEM,
+      messages:[{role:'user',content:prompts[source]}]
+    })});
+    const data=await res.json();
+    const raw=data.content?.filter(x=>x.type==='text').map(x=>x.text).join('')||'';
+    const am=raw.match(/<action>([\s\S]*?)<\/action>/);
+    if(am){try{processAction(JSON.parse(am[1].trim()));}catch(e){}}
+    toast('Scanned '+source);
+  }catch(e){toast('Scan failed');}
+  finally{tile.classList.remove('loading');}
+}
+
+async function syncCalendar(){
+  const tile=document.getElementById('stile-cal');
+  tile.classList.add('loading');
+  const cadence=document.getElementById('cadenceInput').value;
+  const cadCtx=cadence?` Context about upcoming work: ${cadence}`:'';
+
+  try{
+    const today=new Date(); const end=new Date(today); end.setDate(today.getDate()+14);
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:1400,
+      system:`You are Chanel's calendar assistant. She is Field Growth Manager at Similarweb — her work spans pipeline strategy, RevOps, GTM planning, and OEM data licensing. Use gcal to list events, then generate specific prep tasks for each meeting. For Mini Boards: GTM strategy slides, pipeline coverage data, leadership narrative. For pipeline reviews: pull Salesforce coverage metrics, flag below-threshold deals, segment summaries. For RevOps syncs: reporting deliverables, data pulls, dashboard prep. For prospect/partner calls: account research, value prop, data samples.${cadCtx}`,
+      messages:[{role:'user',content:`List my calendar events for the next 14 days and generate specific prep task groups for each important meeting. Return as multiple <action> blocks — one "add_project" per meeting that has prep needs.`}],
+      mcp_servers:[{type:'url',url:MCP_GCAL,name:'gcal'}]
+    })});
+    const data=await res.json();
+    const raw=data.content?.filter(x=>x.type==='text').map(x=>x.text).join('')||'';
+    const actions=[...raw.matchAll(/<action>([\s\S]*?)<\/action>/g)];
+    actions.forEach(m=>{try{processAction(JSON.parse(m[1].trim()));}catch(e){}});
+    if(!actions.length){
+      // fallback demo
+      const demoProj={type:'add_project',project:{name:'Mini Boards Prep',icon:'📊',tldr:'Quarterly leadership review. Need pipeline coverage summary, GTM strategy narrative, territory plan update, and pre-read distribution.',source:'calendar',color:'var(--purple-bg)',tasks:[
+        {title:'Build pipeline coverage slide: flag segments below 3x threshold with deal-level detail',priority:'high',category:'RevOps',due:fmtDateOffset(2)},
+        {title:'Draft GTM strategy section: LLM & AI segment positioning + OEM growth levers for leadership',priority:'high',category:'GTM Strategy',due:fmtDateOffset(1)},
+        {title:'Align with McAdory on OEM territory split narrative and Q2 targets messaging',priority:'high',category:'Internal',due:fmtDateOffset(1)},
+        {title:'Pull Salesforce pipeline report: all segments, filter by stage and close date, send to Elbert',priority:'high',category:'Salesforce',due:fmtDateOffset(1)},
+        {title:'Send pre-read deck to Mini Boards attendees 24 hours before session',priority:'medium',category:'Prep',due:fmtDateOffset(2)}
+      ]}};
+      processAction(demoProj);
+      toast('Calendar synced (preview mode — connect calendar for live data)');
+    } else {
+      toast('Calendar synced · '+actions.length+' meeting prep groups created');
+    }
+  }catch(e){toast('Calendar sync failed');}
+  finally{tile.classList.remove('loading');}
+}
+
+function fmtDateOffset(days){
+  const d=new Date(); d.setDate(d.getDate()+days); return d.toISOString().split('T')[0];
+}
+
+// ── SHEET IMPORT ──
+function openSheetModal(){ document.getElementById('sheetModal').classList.add('open'); }
+function closeSheetModal(){ document.getElementById('sheetModal').classList.remove('open'); }
+
+function loadSampleData(){
+  document.getElementById('sheetPaste').value=`Workstream,Initiative,Owner,Status,Priority,Due Date,Next Steps
+Q2 Pipeline Strategy,Pipeline Coverage Review,Chanel,In Progress,High,2026-04-25,Build segment-level coverage report and flag below-3x deals for field action
+GTM Strategy,Q2 Field GTM Framework,Chanel,In Progress,High,2026-04-28,Finalize segment prioritization and vertical field motions — share with Elbert for review
+Mini Boards Prep,Quarterly Leadership Review,Chanel,Not Started,High,2026-04-24,Assemble GTM strategy + pipeline coverage + OEM territory slides; distribute pre-read 24h before
+OEM Territory Planning,5-Territory NNB Split,Chanel,In Progress,Medium,2026-04-30,Finalize equal-opportunity territory split across 2733 accounts; resolve 98 duplicate flags with team
+LLM & AI Growth,Perplexity Outreach,Chanel + Jamie Wang,Not Started,High,2026-04-22,Build LLM & AI pitch deck with Jamie; align on web data use case and pricing narrative
+LLM & AI Growth,Bombora Data License Close,Chanel + McAdory,In Progress,High,2026-04-21,Commercial terms in legal review — follow up and push to signature before EOM
+RevOps Reporting,Q1 Closed-Won Analysis,Chanel,Complete,Medium,2026-04-18,Rep-level breakdown sent to Elbert; Q2 delta analysis still needed
+Enablement,Cortana MCP Rollout,Chanel,In Progress,Medium,2026-05-02,Send setup guide to field team; follow up with IT on Cato Networks whitelist for prod endpoint
+Field Enablement,Segment Playbook Update,Chanel,Not Started,Low,2026-05-09,Update vertical playbooks with Q1 win/loss learnings and new competitive positioning`;
+  toast('Sample data loaded');
+}
+
+async function importSheet(){
+  const sp=document.getElementById('importSpinner');
+  sp.classList.add('show');
+  const csv=document.getElementById('sheetPaste').value.trim();
+  const url=document.getElementById('sheetUrl').value.trim();
+  if(!csv&&!url){toast('Please paste data or enter a URL');sp.classList.remove('show');return;}
+
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:2000,
+      system:SYSTEM,
+      messages:[{role:'user',content:`Import this spreadsheet data and create project task groups. Chanel is a Field Growth Manager — her work spans pipeline strategy, RevOps, GTM, and OEM licensing. For each row/initiative, generate an <action> block of type "add_project" with specific tasks. Use the Next Steps, Status, Owner, and ARR columns. Make task titles specific — include account names, ARR figures, colleague names, and what Chanel needs to do.\n\nSheet URL: ${url}\n\nPasted data:\n${csv}`}]
+    })});
+    const data=await res.json();
+    const raw=data.content?.filter(x=>x.type==='text').map(x=>x.text).join('')||'';
+    const actions=[...raw.matchAll(/<action>([\s\S]*?)<\/action>/g)];
+    let count=0;
+    actions.forEach(m=>{try{processAction(JSON.parse(m[1].trim()));count++;}catch(e){}});
+    sp.classList.remove('show');
+    closeSheetModal();
+    switchView('projects',document.querySelectorAll('.nav-item')[4]);
+    toast(count+' project groups imported');
+  }catch(e){
+    sp.classList.remove('show');
+    toast('Import failed — try pasting data directly');
+  }
+}
+
+async function generateProjectFromChat(){
+  const name=prompt('Project name (e.g. "Bombora Deal"):'); if(!name)return;
+  const desc=prompt('Brief description:'); if(!desc)return;
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:800,system:SYSTEM,
+      messages:[{role:'user',content:`Create a project called "${name}" — ${desc}. Chanel is Field Growth Manager at Similarweb (pipeline strategy, RevOps, GTM, OEM licensing). Generate 4-6 specific tasks relevant to her actual work. Return as an <action> block with type "add_project".`}]
+    })});
+    const data=await res.json();
+    const raw=data.content?.filter(x=>x.type==='text').map(x=>x.text).join('')||'';
+    const am=raw.match(/<action>([\s\S]*?)<\/action>/);
+    if(am){try{processAction(JSON.parse(am[1].trim()));}catch(e){}}
+    renderProjects();
+    toast('Project created');
+  }catch(e){toast('Failed to create project');}
+}
+
+// ── SEED DATA ──
+function seedData(){
+  const today=new Date();
+  function d(n){const x=new Date(today);x.setDate(today.getDate()+n);return x.toISOString().split('T')[0];}
+  tasks=[
+    // RevOps & Pipeline
+    {id:nextId++,title:'Build Q2 pipeline coverage summary — flag segments below 3x threshold for Elbert',priority:'high',category:'RevOps',due:d(1),source:'manual',status:'progress',event:null,project:'Q2 Pipeline Review'},
+    {id:nextId++,title:'Pull Salesforce pipeline report: all segments, filter by stage + close date, send to Elbert',priority:'high',category:'Salesforce',due:d(1),source:'calendar',status:'todo',event:'Pipeline Review with Elbert',project:'Q2 Pipeline Review'},
+    {id:nextId++,title:'Reconcile pipeline coverage gaps vs Q2 targets — identify which reps are under-covered',priority:'high',category:'RevOps',due:d(2),source:'manual',status:'todo',event:null,project:'Q2 Pipeline Review'},
+    // Mini Boards prep
+    {id:nextId++,title:'Draft GTM strategy section: LLM & AI segment positioning + OEM growth levers for Mini Boards',priority:'high',category:'GTM Strategy',due:d(2),source:'calendar',status:'todo',event:'Mini Boards',project:'Mini Boards Prep'},
+    {id:nextId++,title:'Build pipeline coverage slide — flag below-3x deals by segment with deal-level detail',priority:'high',category:'Prep',due:d(2),source:'calendar',status:'todo',event:'Mini Boards',project:'Mini Boards Prep'},
+    {id:nextId++,title:'Align with McAdory on OEM territory split narrative and Q2 target messaging for leadership',priority:'high',category:'Internal',due:d(2),source:'calendar',status:'todo',event:'Mini Boards',project:'Mini Boards Prep'},
+    {id:nextId++,title:'Send Mini Boards pre-read deck to all attendees 24h before session',priority:'medium',category:'Prep',due:d(3),source:'calendar',status:'todo',event:'Mini Boards',project:'Mini Boards Prep'},
+    // GTM Strategy
+    {id:nextId++,title:'Finalize GTM framework doc: segment prioritization + field motion by vertical for Q2',priority:'high',category:'GTM Strategy',due:d(4),source:'manual',status:'progress',event:null,project:'GTM Strategy Q2'},
+    {id:nextId++,title:'Schedule GTM strategy review with Elbert and McAdory — block 45 min this week',priority:'medium',category:'GTM Strategy',due:d(2),source:'slack',status:'todo',event:null,project:'GTM Strategy Q2'},
+    // OEM Territory (one workstream)
+    {id:nextId++,title:'Finalize 5-territory equal-opportunity split — balanced by ARR, pipeline, account count',priority:'medium',category:'Internal',due:d(5),source:'manual',status:'todo',event:null,project:'OEM Territory Planning'},
+    {id:nextId++,title:'Flag 98 duplicate accounts for team spot-check — share list with reps before finalizing',priority:'medium',category:'Internal',due:d(4),source:'manual',status:'todo',event:null,project:'OEM Territory Planning'},
+    // LLM & AI / deals
+    {id:nextId++,title:'Prepare Perplexity pitch with Jamie Wang — LLM & AI use case + web data value prop',priority:'high',category:'Outreach',due:d(3),source:'slack',status:'todo',event:null,project:'LLM & AI Growth'},
+    {id:nextId++,title:'Follow up with Bombora legal on commercial terms — nudge McAdory if no response by EOD',priority:'high',category:'Pipeline',due:d(1),source:'gmail',status:'progress',event:null,project:'LLM & AI Growth'},
+    // Enablement
+    {id:nextId++,title:'Share Cortana GTM Intel MCP setup guide with the field team — include IT whitelist instructions',priority:'medium',category:'Enablement',due:d(6),source:'manual',status:'todo',event:null,project:null},
+    // Done
+    {id:nextId++,title:'Q1 rep-level closed-won breakdown sent to Elbert',priority:'low',category:'RevOps',due:null,source:'manual',status:'done',event:null,project:null},
+    {id:nextId++,title:'Updated Salesforce pipeline notes on Bombora deal stage',priority:'low',category:'Salesforce',due:null,source:'manual',status:'done',event:null,project:null}
+  ];
+  projects=[
+    {id:nextProjId++,name:'Q2 Pipeline Review',icon:'📈',tldr:'Q2 coverage analysis across all segments. Identifying gaps below 3x threshold. Driving field action before quarterly cadence close.',source:'manual',color:'var(--blue-bg)'},
+    {id:nextProjId++,name:'Mini Boards Prep',icon:'📊',tldr:'Quarterly leadership review. GTM strategy narrative, pipeline coverage data, OEM territory update, and pre-read distribution.',source:'calendar',color:'var(--purple-bg)'},
+    {id:nextProjId++,name:'GTM Strategy Q2',icon:'🎯',tldr:'Building the Q2 field GTM framework — segment prioritization, vertical field motions, and growth levers for leadership alignment.',source:'manual',color:'var(--accent-bg)'},
+    {id:nextProjId++,name:'OEM Territory Planning',icon:'🗺️',tldr:'2,733 accounts across 9 verticals. Duplicate cleanup done. Final step: 5-territory equal-opportunity split for rep assignment.',source:'sheet',color:'var(--green-bg)'},
+    {id:nextProjId++,name:'LLM & AI Growth',icon:'🤖',tldr:'LLM & AI segment expansion — Perplexity pitch with Jamie Wang, Bombora commercial close, and book of business pipeline growth.',source:'slack',color:'var(--amber-bg)'}
+  ];
+  renderBoard();
+  renderProjects();
+}
+
+// ── GOOGLE SHEETS BACKEND ──
+// Sheet columns: Tasks tab: id | title | priority | category | due | source | status | event | project
+// Projects tab:  id | name | icon | tldr | source | color
+
+let SHEET_ID = '';
+let ACCESS_TOKEN = '';
+let _saveTimer = null;
+let _pendingSave = false;
+let _saveQueue = Promise.resolve();
+
+const TASKS_RANGE   = 'Tasks!A:I';
+const PROJECTS_RANGE = 'Projects!A:F';
+const SHEETS_BASE   = 'https://sheets.googleapis.com/v4/spreadsheets';
+
+// ── AUTH ──
+function sheetsConfigured() { return SHEET_ID && ACCESS_TOKEN; }
+
+function setSheetsConfig(sheetId, token) {
+  SHEET_ID = sheetId.trim();
+  ACCESS_TOKEN = token.trim();
+  // persist config in localStorage so it survives refresh
+  try {
+    localStorage.setItem('chanel_sheet_id', SHEET_ID);
+    localStorage.setItem('chanel_access_token', ACCESS_TOKEN);
+  } catch(e) {}
+}
+
+function loadSheetsConfig() {
+  try {
+    SHEET_ID     = localStorage.getItem('chanel_sheet_id') || '';
+    ACCESS_TOKEN = localStorage.getItem('chanel_access_token') || '';
+  } catch(e) {}
+}
+
+// ── READ ──
+async function sheetsGet(range) {
+  const url = `${SHEETS_BASE}/${SHEET_ID}/values/${encodeURIComponent(range)}`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${ACCESS_TOKEN}` } });
+  if (!res.ok) throw new Error(`Sheets read error: ${res.status} ${await res.text()}`);
+  const data = await res.json();
+  return data.values || [];
+}
+
+// ── WRITE (full overwrite of a range) ──
+async function sheetsPut(range, values) {
+  const url = `${SHEETS_BASE}/${SHEET_ID}/values/${encodeURIComponent(range)}?valueInputOption=RAW`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ range, majorDimension: 'ROWS', values })
+  });
+  if (!res.ok) throw new Error(`Sheets write error: ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+// ── ENSURE SHEET TABS EXIST ──
+async function ensureSheetTabs() {
+  const metaUrl = `${SHEETS_BASE}/${SHEET_ID}`;
+  const res = await fetch(metaUrl, { headers: { Authorization: `Bearer ${ACCESS_TOKEN}` } });
+  if (!res.ok) throw new Error('Cannot access sheet. Check your Sheet ID and token.');
+  const meta = await res.json();
+  const existingTitles = (meta.sheets || []).map(s => s.properties.title);
+
+  const needed = [];
+  if (!existingTitles.includes('Tasks'))    needed.push({ addSheet: { properties: { title: 'Tasks' } } });
+  if (!existingTitles.includes('Projects')) needed.push({ addSheet: { properties: { title: 'Projects' } } });
+
+  if (needed.length > 0) {
+    const batchUrl = `${SHEETS_BASE}/${SHEET_ID}:batchUpdate`;
+    await fetch(batchUrl, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requests: needed })
+    });
+  }
+}
+
+// ── SERIALIZE / DESERIALIZE ──
+function tasksToRows(taskList) {
+  const header = ['id','title','priority','category','due','source','status','event','project'];
+  const rows = taskList.map(t => [
+    t.id, t.title, t.priority||'', t.category||'', t.due||'',
+    t.source||'', t.status||'todo', t.event||'', t.project||''
+  ]);
+  return [header, ...rows];
+}
+
+function rowsToTasks(rows) {
+  if (!rows.length) return [];
+  const [header, ...data] = rows;
+  return data.map(row => ({
+    id:       parseInt(row[0]) || 0,
+    title:    row[1] || '',
+    priority: row[2] || 'medium',
+    category: row[3] || null,
+    due:      row[4] || null,
+    source:   row[5] || 'manual',
+    status:   row[6] || 'todo',
+    event:    row[7] || null,
+    project:  row[8] || null
+  })).filter(t => t.title);
+}
+
+function projectsToRows(projList) {
+  const header = ['id','name','icon','tldr','source','color'];
+  const rows = projList.map(p => [
+    p.id, p.name, p.icon||'📌', p.tldr||'', p.source||'manual', p.color||''
+  ]);
+  return [header, ...rows];
+}
+
+function rowsToProjects(rows) {
+  if (!rows.length) return [];
+  const [header, ...data] = rows;
+  return data.map(row => ({
+    id:     parseInt(row[0]) || 0,
+    name:   row[1] || '',
+    icon:   row[2] || '📌',
+    tldr:   row[3] || '',
+    source: row[4] || 'manual',
+    color:  row[5] || 'var(--accent-bg)'
+  })).filter(p => p.name);
+}
+
+// ── SAVE (debounced, queued) ──
+function saveAll() {
+  if (!sheetsConfigured()) { flashSaved('local'); return; }
+  _saveQueue = _saveQueue.then(() => _doSave()).catch(e => {
+    console.error('Save failed:', e);
+    flashSaved('error');
+  });
+}
+
+async function _doSave() {
+  await sheetsPut(TASKS_RANGE,    tasksToRows(tasks));
+  await sheetsPut(PROJECTS_RANGE, projectsToRows(projects));
+  flashSaved('ok');
+}
+
+function flashSaved(state) {
+  const ind = document.getElementById('saveIndicator');
+  if (!ind) return;
+  ind.style.display = 'inline-flex';
+  if (state === 'ok')    { ind.style.color = 'var(--green)';  ind.innerHTML = '<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg> Saved to Sheet'; }
+  if (state === 'local') { ind.style.color = 'var(--text4)';  ind.innerHTML = '<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg> Saved locally'; }
+  if (state === 'error') { ind.style.color = 'var(--red)';    ind.innerHTML = '⚠ Save failed'; }
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => { ind.style.display = 'none'; }, 3000);
+}
+
+// ── LOAD FROM SHEET ──
+async function loadFromSheet() {
+  setSaveIndicatorLoading(true);
+  try {
+    await ensureSheetTabs();
+    const [taskRows, projRows] = await Promise.all([
+      sheetsGet(TASKS_RANGE),
+      sheetsGet(PROJECTS_RANGE)
+    ]);
+    const loadedTasks    = rowsToTasks(taskRows);
+    const loadedProjects = rowsToProjects(projRows);
+
+    if (loadedTasks.length > 0 || loadedProjects.length > 0) {
+      tasks    = loadedTasks;
+      projects = loadedProjects;
+      if (tasks.length)    nextId     = Math.max(...tasks.map(t=>t.id))    + 1;
+      if (projects.length) nextProjId = Math.max(...projects.map(p=>p.id)) + 1;
+      renderBoard(); renderProjects();
+      toast(`Loaded ${tasks.length} tasks from Sheet`);
+    } else {
+      // Sheet is empty — push seed data up
+      seedData();
+      await _doSave();
+      toast('Sheet was empty — seeded with default tasks');
+    }
+  } catch(e) {
+    toast('Sheet error: ' + e.message);
+    console.error(e);
+  } finally {
+    setSaveIndicatorLoading(false);
+  }
+}
+
+function setSaveIndicatorLoading(on) {
+  const ind = document.getElementById('saveIndicator');
+  if (!ind) return;
+  if (on) { ind.style.display='inline-flex'; ind.style.color='var(--text4)'; ind.innerHTML='<span style="display:inline-block;width:10px;height:10px;border:1.5px solid var(--sand);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite"></span> Syncing…'; }
+  else    { ind.style.display='none'; }
+}
+
+// ── CLEAR / RESET ──
+async function clearAllData() {
+  if (!confirm('Reset all tasks and projects to default seed data? This will overwrite your Sheet.')) return;
+  tasks = []; projects = []; nextId = 1; nextProjId = 1;
+  const cad = document.getElementById('cadenceInput');
+  if (cad) cad.value = '';
+  seedData();
+  if (sheetsConfigured()) await _doSave();
+  toast('Reset to default data');
+}
+
+// ── INIT ──
+
+// ── SETUP MODAL ──
+function openSetupModal() {
+  document.getElementById('setupModal').classList.add('open');
+  // Pre-fill if already configured
+  if (SHEET_ID)       document.getElementById('setupSheetId').value = SHEET_ID;
+  if (ACCESS_TOKEN)   document.getElementById('setupToken').value   = ACCESS_TOKEN;
+  // Update button label
+  updateSheetBtnLabel();
+}
+
+function closeSetupModal() {
+  document.getElementById('setupModal').classList.remove('open');
+}
+
+function updateSheetBtnLabel() {
+  const lbl = document.getElementById('sheetBtnLabel');
+  if (lbl) lbl.textContent = sheetsConfigured() ? 'Sheet ✓' : 'Connect Sheet';
+  const btn = document.getElementById('sheetSetupBtn');
+  if (btn) {
+    btn.style.borderColor = sheetsConfigured() ? 'var(--green)' : '';
+    btn.style.color       = sheetsConfigured() ? 'var(--green)' : '';
+  }
+}
+
+async function testSheetConnection() {
+  const sp = document.getElementById('testSpinner');
+  sp.classList.add('show');
+  const sheetId = document.getElementById('setupSheetId').value.trim();
+  const token   = document.getElementById('setupToken').value.trim();
+  if (!sheetId || !token) { toast('Enter Sheet ID and token first'); sp.classList.remove('show'); return; }
+  try {
+    const url = `${SHEETS_BASE}/${sheetId}?fields=spreadsheetId,properties.title`;
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    toast(`✓ Connected: "${data.properties?.title || sheetId}"`);
+  } catch(e) {
+    toast('Connection failed — check ID and token');
+    console.error(e);
+  } finally { sp.classList.remove('show'); }
+}
+
+async function connectAndLoad() {
+  const sp = document.getElementById('connectSpinner');
+  sp.classList.add('show');
+  const sheetId = document.getElementById('setupSheetId').value.trim();
+  const token   = document.getElementById('setupToken').value.trim();
+  if (!sheetId || !token) { toast('Enter Sheet ID and token first'); sp.classList.remove('show'); return; }
+  setSheetsConfig(sheetId, token);
+  updateSheetBtnLabel();
+  closeSetupModal();
+  sp.classList.remove('show');
+  await loadFromSheet();
+}
+
+
+async function pushAndPull() {
+  const tile = document.getElementById('stile-sheetpush');
+  if (tile) tile.classList.add('loading');
+  if (!sheetsConfigured()) {
+    openSetupModal();
+    if (tile) tile.classList.remove('loading');
+    return;
+  }
+  try {
+    // First push current state
+    await _doSave();
+    // Then pull fresh from sheet (in case edits were made directly in Sheets)
+    await loadFromSheet();
+    toast('Sheet synced — pushed & pulled latest');
+  } catch(e) {
+    toast('Sync failed: ' + e.message);
+  } finally {
+    if (tile) tile.classList.remove('loading');
+  }
+}
+
+let _debounceTimer = null;
+function debounceSave() {
+  clearTimeout(_debounceTimer);
+  _debounceTimer = setTimeout(() => saveAll(), 1500);
+}
+
+async function initApp() {
+  loadSheetsConfig();
+  updateSheetBtnLabel();
+  if (sheetsConfigured()) {
+    await loadFromSheet();
+  } else {
+    seedData();
+    // Show setup prompt after short delay
+    setTimeout(() => openSetupModal(), 800);
+  }
+}
+
+initApp();
+</script>
+</body>
+</html>
